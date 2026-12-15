@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Eu passava as manhãs corrigindo planilhas. Então construí um lakehouse — Raffael Henrique</title>
+  <meta name="description" content="Como uma rotina manual de 1h30 por manhã virou um pipeline de dados: lakehouse com arquitetura Medallion, DuckDB, Playwright, 119 checks de qualidade e cards no WhatsApp.">
+  <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="canonical" href="https://raffaelhfarias.github.io/meusEstudos/artigos/lakehouse-cards-whatsapp/">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:title" content="Eu passava as manhãs corrigindo planilhas. Então construí um lakehouse + envio de cards no WhatsApp">
+  <meta property="og:description" content="Lakehouse com arquitetura Medallion, travas de qualidade de dados e o dia em que nada saiu.">
+  <meta property="og:url" content="https://raffaelhfarias.github.io/meusEstudos/artigos/lakehouse-cards-whatsapp/">
+  <meta property="og:image" content="https://raffaelhfarias.github.io/meusEstudos/artigos/lakehouse-cards-whatsapp/img/capa.jpg">
+  <meta property="og:image:width" content="2400">
+  <meta property="og:image:height" content="1350">
+  <meta name="twitter:card" content="summary_large_image">
+  <style>
+    :root {
+      --bg: #f6f8fa;
+      --surface: #fff;
+      --ink: #172033;
+      --muted: #58667a;
+      --line: #d0d9e4;
+      --blue: #0969da;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--bg);
+      font: 17px/1.7 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    a { color: var(--blue); }
+    .shell { max-width: 760px; margin: 0 auto; padding: 36px 20px 64px; }
+    .back-link { display: inline-block; margin-bottom: 26px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 6px; color: var(--ink); background: var(--surface); font-size: .92rem; font-weight: 600; text-decoration: none; }
+    .back-link:hover { border-color: var(--blue); color: var(--blue); }
+    .eyebrow { color: var(--muted); font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; margin: 0; }
+    h1 { margin: 8px 0 14px; font-size: clamp(2rem, 5vw, 2.9rem); line-height: 1.15; letter-spacing: -.03em; }
+    h2 { margin: 44px 0 10px; font-size: 1.5rem; line-height: 1.25; }
+    p { margin: 0 0 16px; }
+    ul { margin: 0 0 18px; padding-left: 22px; }
+    li { margin: 6px 0; }
+    .meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 28px; }
+    .tag { padding: 2px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); background: var(--surface); font-size: .85rem; }
+    figure { margin: 28px 0; }
+    figure img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; }
+    .punch { margin: 34px 0; padding-left: 18px; border-left: 3px solid #b3261e; font-size: 1.15rem; font-weight: 600; }
+    .stack { color: var(--muted); font-size: .95rem; }
+    .footer { margin-top: 44px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: .95rem; }
+    @media (max-width: 700px) { .shell { padding: 24px 16px 48px; } body { font-size: 16px; } }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <a class="back-link" href="../../../artigos.html">Voltar aos artigos</a>
+
+    <article>
+      <header>
+        <p class="eyebrow">Artigo · Engenharia de dados · dezembro de 2026</p>
+        <h1>Eu passava as manhãs corrigindo planilhas. Então construí um lakehouse + envio de cards no WhatsApp</h1>
+        <div class="meta"><span class="tag">Lakehouse</span><span class="tag">Arquitetura Medallion</span><span class="tag">DuckDB</span><span class="tag">Playwright</span><span class="tag">Qualidade de dados</span></div>
+      </header>
+
+      <figure><img src="img/capa.jpg" width="2400" height="1350" alt="Capa: o título ao lado de uma planilha com células circuladas em vermelho e anotações à mão, como férias e outra equipe."></figure>
+
+      <p>Eu abria três sistemas toda manhã, baixava os relatórios do dia e colava tudo em planilhas. Depois vinha a parte que ninguém via: corrigir.</p>
+      <p>Uma estrutura de férias tinha as vendas cobertas por outra. Outra precisava ser lançada em uma equipe diferente, nada muito diferente do dia a dia pra quem trabalha com dados. Um PROCV aqui, um ajuste à mão ali.</p>
+      <p>Só depois disso eu atualizava o Power BI, tirava prints e mandava para o time no WhatsApp. Eram cerca de 1h30 toda manhã.</p>
+      <p>Funcionava. Mas dependia de eu lembrar de cada correção, todo dia, sem esquecer nenhuma. E quando eu esquecia, quem percebia era o time, olhando um número estranho.</p>
+
+      <figure><img src="img/correcoes.jpg" width="2400" height="1350" loading="lazy" alt="Tabela: cada tarefa manual riscada e onde ela roda agora. Baixar relatórios virou Playwright; colar em planilhas virou a camada bronze em Parquet; cobertura de férias virou regra no extrator em Python; lançar estrutura em outra equipe virou de-para na silver; PROCV virou JOIN no DuckDB; conferir o número virou 119 checks; prints viraram 9 cards via Evolution API."></figure>
+
+      <h2>Onde estava o trabalho de verdade</h2>
+      <p>Com o tempo, percebi que baixar relatórios era a parte fácil. O trabalho pesado eram as correções, que moravam na minha cabeça e estavam espalhadas pelas planilhas.</p>
+      <p>Então resolvi tirar as duas coisas de lá e transformar a rotina num pipeline de dados.</p>
+      <p>As correções que eu fazia à mão viraram regras no código: a cobertura de férias, a estrutura que vai para outra equipe, o PROCV. E, para organizar os dados, montei um lakehouse simples, no próprio computador, seguindo a arquitetura Medallion, com três camadas:</p>
+      <ul>
+        <li><strong>Bronze:</strong> os relatórios guardados como chegam dos sistemas, em Parquet, sem regra de negócio.</li>
+        <li><strong>Silver:</strong> os dados limpos e padronizados com SQL no DuckDB, com as regras aplicadas.</li>
+        <li><strong>Gold:</strong> as tabelas prontas que alimentam o modelo do Power BI e os indicadores.</li>
+      </ul>
+      <p>Na ponta de cima, a extração: robôs com Playwright entram nos três sistemas às 8h29, de segunda a sábado, e baixam os relatórios. Na ponta de baixo, a entrega: 9 cards com os indicadores do dia vão direto para o grupo do time no WhatsApp, pela Evolution API.</p>
+
+      <figure><img src="img/arquitetura.jpg" width="2400" height="1350" loading="lazy" alt="Diagrama: 3 sistemas web, extração com Playwright, camadas bronze, silver e gold do lakehouse, e saída para Power BI e 9 cards no WhatsApp. Setas tracejadas mostram que falha no login, nos 119 checks, na troca da gold ou na validação dos cards para a rodada e gera um alerta."></figure>
+
+      <h2>As travas</h2>
+      <p>O que mais deu trabalho foi a qualidade de dados, para o robô não espalhar um número errado mais rápido do que eu espalhava:</p>
+      <ul>
+        <li>119 conferências (data quality checks) rodam antes da publicação. Se uma falhar, as tabelas do Power BI não são atualizadas e nenhum card sai.</li>
+        <li>A camada Gold é publicada em tudo ou nada: se a troca de uma tabela falhar no meio, as outras voltam à versão anterior (rollback).</li>
+        <li>Os cards usam as mesmas fórmulas do Power BI: traduzi as medidas DAX para SQL, e na validação 201 valores bateram com o relatório publicado.</li>
+        <li>Se qualquer etapa falhar, nenhum card vai para o grupo, e chega um alerta no WhatsApp dizendo o motivo.</li>
+      </ul>
+
+      <h2>O dia em que nada saiu</h2>
+      <p>Em 14/12, os cards não chegaram ao grupo. Um dos sistemas tinha mudado a tela de login, o robô não conseguiu entrar e parou a rodada. O alerta chegou com o motivo.</p>
+      <p>Enquanto eu corrigia o login, conferi os números daquele dia e achei duas diferenças que teriam saído se o login tivesse funcionado: a base com 1 pessoa a menos que o sistema e a receita algumas centenas de reais acima.</p>
+      <p>A primeira era um cadastro faltando: uma estrutura nova, sem cadastro na tabela de estruturas, e a única pessoa dela sumia da conta. Corrigi o cadastro e criei mais uma trava: se aparecer uma estrutura sem cadastro, o robô não envia e diz exatamente qual cadastro falta.</p>
+      <p>A segunda nem era erro de cálculo. Itens de um pedido foram cancelados depois que o robô extraiu os dados. Extraí de novo às 10h e bateu ao centavo.</p>
+      <p>Desde então, antes de desconfiar da fórmula, eu pergunto o que mudou desde a última extração.</p>
+
+      <figure><img src="img/dia-14-12.jpg" width="2400" height="1350" loading="lazy" alt="Linha do tempo de 14/12: a rodada começa às 8h29, a tela de login mudou e o robô para, nenhum card sai e o alerta chega, a conferência encontra duas diferenças, às 10h a reextração bate ao centavo, e depois entra uma nova trava para estrutura sem cadastro."></figure>
+
+      <h2>O que mudou</h2>
+      <p>As correções que eu fazia de cabeça agora estão escritas, conferidas e rodam sozinhas às 8h29. Quando uma etapa falha, eu fico sabendo antes do time, com o motivo.</p>
+      <p>Ainda há limites. Tudo roda num único computador: se ele estiver desligado, a rodada não acontece e nenhum alerta sai.</p>
+      <p>Construí o projeto com o Claude Code como par de engenharia. As regras de negócio, os envios e a conferência com a fonte ficaram comigo.</p>
+      <p class="punch">A parte difícil não foi fazer o robô clicar. Foi ensinar ele a parar quando o número não bate.</p>
+      <p class="stack"><strong>Stack:</strong> Python · DuckDB · Parquet · SQL · Playwright · Power BI (DAX) · Evolution API (WhatsApp)</p>
+    </article>
+
+    <footer class="footer">
+      <p>Qual correção ainda mora na sua cabeça, e não no código? Me conta no <a href="https://www.linkedin.com/in/raffael-henrique/" target="_blank" rel="noopener">LinkedIn</a>.</p>
+      <p>Raffael Henrique · <a href="../../../index.html">ver o portfólio</a></p>
+    </footer>
+  </main>
+</body>
+</html>
