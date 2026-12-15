@@ -14,7 +14,7 @@ const iconByTechnology = {
   APIs: "assets/tech-stack/api.svg",
   Kestra: "assets/tech-stack/kestra.svg",
   Docker: "assets/tech-stack/docker.svg",
-  "Automação de processos": "assets/tech-stack/n8n.svg",
+  N8N: "assets/tech-stack/n8n.svg",
   EvolutionAPI: "assets/tech-stack/evolution-api.png",
   "Power BI": "assets/tech-stack/microsoft-power-bi.svg",
   LLMs: "assets/tech-stack/LLM.svg",
